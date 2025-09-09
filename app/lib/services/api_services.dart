@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiService {
   static const String baseUrl =
-      'https://dpg-m7odk.ondigitalocean.app/api/server';
+      'https://43985c7c5131.ngrok-free.app/api/server';
   static const storage = FlutterSecureStorage(); // secure storage instance
 
   // Send OTP
@@ -61,13 +61,6 @@ class ApiService {
       print('Status code: ${response.statusCode}');
       print('Response body: ${response.body}');
       print('Headers: ${response.headers}');
-
-      // 🔍 Print headers clearly
-      print('==== Response Headers ====');
-      response.headers.forEach((key, value) {
-        print('$key: $value');
-      });
-      print('==========================');
 
       if (response.statusCode == 200) {
         // Extract token from set-cookie

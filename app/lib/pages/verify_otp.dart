@@ -8,8 +8,6 @@ class VerifyOtp extends StatefulWidget {
   final String name;
   final String lastName;
   final String gender;
-  final String firebaseToken; // ✅ Added
-  final String role; // ✅ Added
 
   const VerifyOtp({
     super.key,
@@ -17,8 +15,6 @@ class VerifyOtp extends StatefulWidget {
     required this.name,
     required this.lastName,
     required this.gender,
-    required this.firebaseToken,
-    this.role = "CITIZEN", // default role
   });
 
   @override
@@ -28,9 +24,8 @@ class VerifyOtp extends StatefulWidget {
 class _VerifyOtpState extends State<VerifyOtp> {
   final List<TextEditingController> _otpControllers =
       List.generate(6, (index) => TextEditingController());
-  final List<FocusNode> _focusNodes =
-      List.generate(6, (index) => FocusNode()); 
-  bool _isLoading = false;    
+  final List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -62,64 +57,52 @@ class _VerifyOtpState extends State<VerifyOtp> {
 
     setState(() => _isLoading = true);
 
-    try {
-      var result = await ApiService.verifyOtp(
+    var result = await ApiService.verifyOtp(
         otp: otp,
         name: widget.name,
         lastName: widget.lastName,
         phoneNumber: widget.phoneNumber,
         gender: widget.gender,
-        firebaseToken: widget.firebaseToken,
-        role: widget.role,
+        firebaseToken: "token-from-firebase-connect-any-project",
+        role: "CITIZEN");
+
+    setState(() => _isLoading = false);
+
+    if (result["success"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("✅ OTP Verified"),
+          backgroundColor: Colors.green,
+        ),
       );
 
-      setState(() => _isLoading = false);
-
-      if (result["success"] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result["message"] ?? "✅ OTP Verified"),
-            backgroundColor: Colors.green,
-          ),
-        );
-
-        // Navigate to Home page
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => HomePage()),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result["message"] ?? "❌ Invalid OTP"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } catch (e) {
-      setState(() => _isLoading = false);
+      // Navigate to Home page
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => HomePage(),
+        ),
+      );
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text("❌ Invalid OTP"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
 
   // 📌 Function to resend OTP
   Future<void> _resendOtp() async {
-    try {
-      var result = await ApiService.sendOtp(widget.phoneNumber);
+    var result = await ApiService.sendOtp(widget.phoneNumber);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result["message"] ?? "OTP resent"),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(result["message"] ?? "OTP resent"),
+        backgroundColor: Colors.green,
+      ),
+    );
   }
 
   @override
@@ -140,7 +123,7 @@ class _VerifyOtpState extends State<VerifyOtp> {
           children: [
             const SizedBox(height: 30),
 
-            // 📦 Container wrapping everything
+            // 📦 Container wrapping everything (title to resend otp)
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
@@ -156,6 +139,7 @@ class _VerifyOtpState extends State<VerifyOtp> {
               ),
               child: Column(
                 children: [
+                  // Title
                   const Text(
                     'Verify OTP',
                     style: TextStyle(
@@ -167,78 +151,84 @@ class _VerifyOtpState extends State<VerifyOtp> {
 
                   const SizedBox(height: 16),
 
+                  // Subtitle
                   Text(
                     'Enter the 6-digit code sent to',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey[600],
+                    ),
                   ),
 
                   const SizedBox(height: 8),
 
+                  // Phone Number
                   Text(
                     widget.phoneNumber,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87,
                     ),
-                  ), 
+                  ),
 
                   const SizedBox(height: 30),
 
                   // OTP input field
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(6, (index) {
-                      return SizedBox(
-                        width: 45,
-                        height: 50,
-                        child: TextFormField(
-                          controller: _otpControllers[index],
-                          focusNode: _focusNodes[index],
-                          keyboardType: TextInputType.number,
-                          textAlign: TextAlign.center,
-                          maxLength: 1,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(6, (index) {
+                        return SizedBox(
+                          width: 45,
+                          height: 50,
+                          child: TextFormField(
+                            controller: _otpControllers[index],
+                            focusNode: _focusNodes[index],
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            maxLength: 1,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            decoration: InputDecoration(
+                              counterText: '',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide:
+                                    BorderSide(color: Colors.grey[300]!),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide:
+                                    BorderSide(color: Colors.grey[300]!),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide:
+                                    const BorderSide(color: Color(0xFF1A1B2E)),
+                              ),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            onChanged: (value) {
+                              if (value.isNotEmpty && index < 5) {
+                                _focusNodes[index + 1].requestFocus();
+                              } else if (value.isEmpty && index > 0) {
+                                _focusNodes[index - 1].requestFocus();
+                              }
+                            },
                           ),
-                          decoration: InputDecoration(
-                            counterText: '',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide:
-                                  BorderSide(color: Colors.grey[300]!),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide:
-                                  BorderSide(color: Colors.grey[300]!),
-                            ),
-                            focusedBorder: const OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(8)),
-                              borderSide: BorderSide(color: Color(0xFF1A1B2E)),
-                            ),
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          onChanged: (value) {
-                            if (value.isNotEmpty && index < 5) {
-                              _focusNodes[index + 1].requestFocus();
-                            } else if (value.isEmpty && index > 0) {
-                              _focusNodes[index - 1].requestFocus();
-                            }
-                          },
-                        ),
-                      );
-                    }),
-                  ),
+                        );
+                      })),
 
                   const SizedBox(height: 30),
 
+                  // verify OTP button
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -254,7 +244,9 @@ class _VerifyOtpState extends State<VerifyOtp> {
                       ),
                       child: _isLoading
                           ? const CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2)
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            )
                           : const Text(
                               'Verify OTP',
                               style: TextStyle(
@@ -267,8 +259,14 @@ class _VerifyOtpState extends State<VerifyOtp> {
 
                   const SizedBox(height: 24),
 
-                  Text("Didn't receive the code?",
-                      style: TextStyle(fontSize: 16, color: Colors.grey[600])),
+                  // Resend OTP
+                  Text(
+                    "Didn't receive the code?",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey[600],
+                    ),
+                  ),
 
                   const SizedBox(height: 8),
 

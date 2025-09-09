@@ -4,7 +4,8 @@ import 'package:dpg_app/theme/light_mode.dart';
 import 'package:flutter/material.dart';
 
 
-void main() async {
+
+void main() {
   runApp(MyApp());
 }
 
@@ -15,8 +16,10 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Taxi Chatbot',
       theme: lightMode,
-      home: HomePage(),
       //home: WelcomePage(),
+      home: HomePage(),
     );
   }
 }
+
+

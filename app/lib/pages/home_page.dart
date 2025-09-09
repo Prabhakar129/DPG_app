@@ -2,9 +2,11 @@ import 'package:dpg_app/components/home/bottom_nav_bar.dart';
 import 'package:dpg_app/components/home/curved_slider.dart';
 import 'package:dpg_app/components/home/my_count_button.dart';
 import 'package:dpg_app/pages/chatbot_page.dart';
-import 'package:dpg_app/components/home/my_button.dart'; 
+import 'package:dpg_app/components/home/my_button.dart';
+import 'package:dpg_app/pages/form_page.dart';
+import 'package:dpg_app/pages/notification_page.dart'; 
 import 'package:flutter/material.dart';
-import 'settings.dart'; // 👈 import your SettingsPage
+import 'settings.dart'; 
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -21,12 +23,19 @@ class _HomePageState extends State<HomePage> {
       _selectedIndex = index;
     });
 
-    if (index == 3) { // 👈 index of Settings in BottomNavBar
+    if (index == 3) { 
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const SettingsPage()),
       );
     }
+  }
+
+  void Notifications(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const NotificationPage()),
+    );
   }
 
   void Chatbot(BuildContext context) {
@@ -38,91 +47,191 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void Form(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FormPage(),
+      ), 
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: const Text(
-          "Home", 
-          style: TextStyle(color: Colors.grey),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Scaffold(
+        backgroundColor: Colors.grey[50],
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          centerTitle: true,
+          actions: [
+            Container(
+              margin: const EdgeInsets.only(right: 20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.notifications_on_rounded,
+                  color: Colors.black87,
+                ),
+                onPressed: () => Notifications(context),
+              ),
+            ),
+          ],
         ),
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.grey),
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 30),
-            child: IconButton(
-              icon: const Icon(Icons.notifications_on_rounded),
-              onPressed: () {},
-            ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          const CurvedSlider(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        body: SingleChildScrollView(
+          child: SafeArea(
+            child: Column(
               children: [
-                Expanded(
-                  child: MyCountButton(
-                    count: 12, 
-                    label: 'Total Grievance', 
-                    color: const Color.fromARGB(255, 248, 174, 13),
-                    onTap: () {},
+                const SizedBox(height: 12),
+                
+                // Curved Slider
+                CurvedSlider(),
+                
+                const SizedBox(height: 10),
+                
+                // Statistics Card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Grievance Overview',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 12),
+                      
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: MyCountButton(
+                                count: 12,
+                                label: "Pending",
+                                color: Colors.redAccent,
+                                onTap: () {
+                                  // Handle pending tap
+                                },
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: MyCountButton(
+                                count: 8,
+                                label: "Resolved",
+                                color: Colors.green,
+                                onTap: () {
+                                  // Handle resolved tap
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: MyCountButton(
-                    count: 5, 
-                    label: 'Closed Grievance',
-                    color: const Color.fromARGB(255, 40, 133, 43), 
-                    onTap: () {},
+                
+                const SizedBox(height: 10),
+                
+                // Action Buttons Card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color.fromRGBO(158, 158, 158, 1).withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 6),
+                      
+                      Text(
+                        'Submit a new grievance or get instant support',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 16),
+                      
+                      Row(
+                        children: [
+                          Expanded(
+                            child: MyButton(
+                              text: "Submit Form", 
+                              onTap: () => Form(context),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: MyButton(
+                              text: "AI Assistant", 
+                              onTap: () => Chatbot(context),
+                              isOutlined: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: MyCountButton(
-                    count: 7, 
-                    label: 'Active Grievance', 
-                    color: const Color.fromARGB(255, 186, 55, 46),
-                    onTap: () {},
-                  ),
-                ),
+                
+                const SizedBox(height: 16),
+                
+                // Removed "Secure â€¢ Fast â€¢ Reliable"
               ],
             ),
           ),
-          const Spacer(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Expanded(
-                  child: MyButton(
-                    text: "Button", 
-                    onTap: () {},
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: MyButton(
-                    text: "Chatbot", 
-                    onTap: () => Chatbot(context),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavBar(
-        selectedIndex: _selectedIndex, 
-        onItemTapped: onItemTapped,
+        ),
+        bottomNavigationBar: BottomNavBar(
+          selectedIndex: _selectedIndex, 
+          onItemTapped: onItemTapped,
+        ),
       ),
     );
   }

@@ -16,27 +16,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
-  String? firebaseToken;
   String? _selectedGender;
-
-  @override
-  void initState() {
-    super.initState();
-    _getFirebaseToken();
-  }
-
-  Future<void> _getFirebaseToken() async {
-    try {
-      String? token = "my_static_token_12345";
-      print("🔥 Firebase Token: $token");
-      setState(() {
-        firebaseToken = token;
-      });
-    } catch (e) {
-      print("⚠️ Error fetching Firebase token: $e");
-    }
-  }
-  
 
   Future<void> _sendOtp(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
@@ -53,7 +33,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       print("API Response: $result");
       if (result["success"] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result["message"] ?? "OTP sent succesqfully")),
+          SnackBar(content: Text(result["message"] ?? "OTP sent successfully")),
         );
 
         // Navigate to OTP screen
@@ -65,8 +45,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
               name: _firstNameController.text,
               lastName: _lastNameController.text,
               gender: _selectedGender?.toUpperCase() ?? "MALE",
-              firebaseToken: firebaseToken ?? "",
-              role: "CITIZEN",
             ),
           ),
         );
@@ -77,8 +55,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       }
     }
   }
-
-  
 
   @override
   Widget build(BuildContext context) {

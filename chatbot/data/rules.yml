@@ -46,8 +46,7 @@ rules:
   steps:
   - action: utter_ask_confirmation
   - intent: affirm
-#  - intent: action_submit_grievance
-  - action: utter_submit_grievance
+  - action: action_submit_grievance
   - action: utter_what_now
 
 - rule: deny Grievance submission

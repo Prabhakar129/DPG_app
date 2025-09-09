@@ -14,7 +14,6 @@ intents:
   - select_grievance
 
 entities:
-  - time
   - grievance_id
 
 slots:
@@ -42,23 +41,6 @@ slots:
         - active_loop: grievance_form
           requested_slot: description
 
-  date:
-    type: text
-    mappings:
-    - type: from_entity
-      entity: time
-      conditions:
-        - active_loop: grievance_form
-          requested_slot: date
-
-  location:
-    type: text
-    mappings:
-    - type: from_text
-      conditions:
-        - active_loop: grievance_form
-          requested_slot: location
-
   attachments:
     type: any
     mappings:
@@ -76,11 +58,9 @@ slots:
 forms:
   grievance_form:
     required_slots:
-    - department
     - title
     - description
-    - date
-    - location
+    - department
     - attachments
 
 responses:
@@ -94,26 +74,17 @@ responses:
   - text: "What question would you like me to answer?"
 
   utter_ask_title:
-  - text: "Provide a brief description of the problem(One sentence)"
+  - text: "Can you describe the grievance in one sentence?"
 
   utter_ask_description:
-  - text: "Describe the problem in detail"
-
-  utter_ask_date:
-  - text: "When did it happen?"
-
-  utter_ask_location:
-  - text: "Where did it happen?"
+  - text: "Thank you for telling me about the grievance, can you provide more information about it?"
 
   utter_ask_attachments:
   - text: "If you have any supporting documents or photos, please upload them now. Type 'skip' otherwise."
 
   utter_ask_confirmation:
-  - text: "Department: {department}\nTitle: {title}\nDescription: {description}\nDate: {date}\nLocation: {location}\nSubmit grievance?"
-  
-  utter_submit_grievance:
-  - text: The grievance has been submitted
-  
+  - text: "Title: {title}\nDescription: {description}\nDepartment: {department}\nSubmit grievance?"
+
   utter_cancel_grievance:
   - text: The grievance submission has been cancelled
   
@@ -147,7 +118,7 @@ actions:
 - action_ask_department
 - action_list_pending_grievances
 - action_show_grievance_status
-
+- action_submit_grievance
 
 session_config:
   session_expiration_time: 60

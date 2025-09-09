@@ -1,16 +1,24 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class RasaChatService {
   final String rasaUrl = "http://localhost:5005/webhooks/rest/webhook";
+  final storage = FlutterSecureStorage();
 
   Future<List<Map<String, dynamic>>> sendMessage(String message) async {
+    String? token = await storage.read(key: 'auth_token');
     final response = await http.post(
       Uri.parse(rasaUrl),
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: jsonEncode({
         "sender": "user",
         "message": message,
+        "metadata": {
+          "auth_token": token,
+        }
       }),
     );
 
@@ -29,7 +37,6 @@ class RasaChatService {
           "text": item['text'] ?? "",
           "buttons": item['buttons'] ?? [],
           "dropdown": item.containsKey('custom') ? item['custom'] : null,
-
         });
       }
 

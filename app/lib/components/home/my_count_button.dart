@@ -21,7 +21,7 @@ class MyCountButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 7),
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(12),
